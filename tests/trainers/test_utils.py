@@ -84,6 +84,16 @@ def test_load_state_dict_unequal_classes(
         load_state_dict(model, state_dict)
 
 
+def test_load_state_dict_identity_output(
+    monkeypatch: MonkeyPatch, checkpoint: str, model: Module
+) -> None:
+    _, state_dict = extract_backbone(checkpoint)
+    state_dict.pop('fc.weight')
+    state_dict.pop('fc.bias')
+    monkeypatch.setattr(model, 'fc', nn.Identity())
+    load_state_dict(model, state_dict)
+
+
 @pytest.mark.parametrize(
     'keep_rgb_weights,bias,new_stride,new_padding',
     [
